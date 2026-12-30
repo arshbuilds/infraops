@@ -6,9 +6,13 @@ const models = await adapter.listModels();
 
 console.log(models);
 
-const result = await adapter.generate(
-  'qwen2.5:1.5b',
-  'Explain what an inference engine does in one sentence.',
-);
+// const result = await adapter.generate(
+//   'qwen2.5:1.5b',
+//   'Explain what an inference engine does in one sentence.',
+// );
 
-console.log(result);
+// console.log(result);
+
+const runningModels = await adapter.listRunningModels();
+
+console.log(runningModels);

@@ -1,5 +1,6 @@
 import {
   InferenceRuntimeInterface,
+  RunningRuntimeModelInterface,
   RuntimeModelInterface,
 } from '../../interfaces/inference-runtime.interface.js';
 
@@ -47,5 +48,28 @@ export class OllamaAdapter implements InferenceRuntimeInterface {
     const result = await response.json();
 
     return result.response;
+  }
+
+  async listRunningModels(): Promise<RunningRuntimeModelInterface[]> {
+    const response = await fetch('http://localhost:11434/api/ps');
+    if (!response.ok) {
+      throw new Error(`Ollama returned ${response.status} status code.`);
+    }
+
+    const rawData = await response.json();
+    const data: Array<RunningRuntimeModelInterface> = rawData.models.map(
+      (model: any) => {
+        return {
+          name: model.name,
+          size: model.size,
+          quantization: model.details.quantization_level,
+          sizeVram: model.size_vram,
+          contextLength: model.details.context_length,
+          expiresAt: model.expires_at,
+        };
+      },
+    );
+
+    return data;
   }
 }

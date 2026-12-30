@@ -4,6 +4,7 @@ import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { ModelsModule } from './models/models.module.js';
+import { InferenceModule } from './inference/inference.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -19,6 +20,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     }),
     PrismaModule,
     ModelsModule,
+    InferenceModule,
   ],
   controllers: [AppController],
   providers: [AppService],
