@@ -6,12 +6,12 @@ const models = await adapter.listModels();
 
 console.log(models);
 
-// const result = await adapter.generate(
-//   'qwen2.5:1.5b',
-//   'Explain what an inference engine does in one sentence.',
-// );
-
-// console.log(result);
+for await (const chunk of adapter.generateStream(
+  'qwen2.5:1.5b',
+  'Explain what an inference engine does.',
+)) {
+  process.stdout.write(chunk);
+}
 
 const runningModels = await adapter.listRunningModels();
 

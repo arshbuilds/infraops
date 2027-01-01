@@ -5,22 +5,17 @@ capabilities {
   +postgresDriver
 }
 
-model User {
-  id        Int                @id @default(autoincrement())
-  email     String             @unique
-  username  String?
-  name      String?
-  posts     Post[]
-  createdAt DateTime           @default(now()) @onCreate(now())
-  updatedAt temporal.UpdatedAt
+model BenchmarkRun {
+  id Int @id @default(autoincrement())
+  model String 
+  prompt String
+  ttftMs Float
+  tps Float
+  evalCount Int 
+  evalDuration Float
+  avgItlMs Float
+  minItlMs Float
+  maxItlMs Float  
+  createdAt DateTime @default(now()) @onCreate(now())
 }
 
-model Post {
-  id        Int                @id @default(autoincrement())
-  title     String
-  content   String?
-  author    User               @relation(fields: [authorId], references: [id])
-  authorId  Int
-  createdAt DateTime           @default(now()) @onCreate(now())
-  updatedAt temporal.UpdatedAt
-}

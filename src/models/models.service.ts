@@ -1,11 +1,12 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { INFERENCE_RUNTIME } from '../runtime/runtime.constants.js';
-import { OllamaAdapter } from '../runtime/adapters/ollama/ollama.adapter.js';
+import type { InferenceRuntimeInterface } from '../runtime/interfaces/inference-runtime.interface.js';
 
 @Injectable()
 export class ModelsService {
   constructor(
-    @Inject(INFERENCE_RUNTIME) private readonly runtime: OllamaAdapter,
+    @Inject(INFERENCE_RUNTIME)
+    private readonly runtime: InferenceRuntimeInterface,
   ) {}
 
   async listModels() {

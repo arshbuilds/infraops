@@ -5,7 +5,7 @@ import { RuntimeModule } from '../runtime/runtime.module.js';
 
 @Module({
   imports: [RuntimeModule],
-  providers: [ModelsService],
   controllers: [ModelsController],
+  providers: [ModelsService],
 })
 export class ModelsModule {}
