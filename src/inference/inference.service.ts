@@ -5,12 +5,14 @@ import type {
   RuntimeHealthInterface,
 } from '../runtime/interfaces/inference-runtime.interface.js';
 import { Observable } from 'rxjs';
+import { BenchmarkService } from '../benchmark/benchmark.service.js';
 
 @Injectable()
 export class InferenceService {
   constructor(
     @Inject(INFERENCE_RUNTIME)
     private readonly runtime: InferenceRuntimeInterface,
+    private readonly benchmark: BenchmarkService,
   ) {}
 
   async generate(model: string, prompt: string) {
@@ -28,6 +30,8 @@ export class InferenceService {
           const reqStart = performance.now();
           let isFirstToken = true;
           let lastTokenTime = 0;
+          const itlMeasurements: Array<number> = [];
+          let ttftMs = 0;
           for await (const chunk of this.runtime.generateStream(
             model,
             prompt,
@@ -36,7 +40,7 @@ export class InferenceService {
               if (isFirstToken) {
                 const firstTokenTime = performance.now();
                 lastTokenTime = firstTokenTime;
-                const ttftMs = firstTokenTime - reqStart;
+                ttftMs = firstTokenTime - reqStart;
 
                 subscriber.next({
                   data: {
@@ -48,6 +52,7 @@ export class InferenceService {
               } else {
                 const currentTokenTime = performance.now();
                 const itlMs = currentTokenTime - lastTokenTime;
+                itlMeasurements.push(itlMs);
                 subscriber.next({
                   data: {
                     token: chunk.token,
@@ -59,7 +64,34 @@ export class InferenceService {
               }
             } else if (chunk.type === 'done') {
               const tps =
-                chunk.evalCount / (chunk.evalDuration / 1_000_000_000);
+                chunk.evalDuration > 0
+                  ? chunk.evalCount / (chunk.evalDuration / 1_000_000_000)
+                  : 0;
+
+              const avgItlMs =
+                itlMeasurements.length > 0
+                  ? itlMeasurements.reduce((sum, value) => sum + value, 0) /
+                    itlMeasurements.length
+                  : 0;
+
+              const minItlMs =
+                itlMeasurements.length > 0 ? Math.min(...itlMeasurements) : 0;
+
+              const maxItlMs =
+                itlMeasurements.length > 0 ? Math.max(...itlMeasurements) : 0;
+
+              await this.benchmark.create({
+                model: model,
+                prompt: prompt,
+                ttftMs: ttftMs,
+                tps,
+                evalCount: chunk.evalCount,
+                evalDuration: chunk.evalDuration,
+                avgItlMs,
+                minItlMs,
+                maxItlMs,
+              });
+
               subscriber.next({
                 data: {
                   type: 'done',
